@@ -9,12 +9,6 @@ provider:
   stage: dev
   
 functions:
-  hello:
-    handler: handler.hello
-    events:
-      - httpApi:
-          path: /
-          method: get
 
   getPosts:
     handler: functions/posts/getPosts/index.handler
