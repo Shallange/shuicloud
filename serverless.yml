@@ -4,7 +4,7 @@ service: shuicloud
 provider:
   name: aws
   runtime: nodejs24.x
-  architecture: arm6
+  architecture: arm64
   region: eu-north-1
   stage: dev
   
