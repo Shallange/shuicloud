@@ -23,3 +23,6 @@ coverage/
 # Editor
 .vscode/
 .idea/
+
+# Local Serverless configuration
+local.yml

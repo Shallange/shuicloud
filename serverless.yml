@@ -1,4 +1,4 @@
-org: 951211k
+org: ${file(./local.yml):org}
 service: shuicloud
 
 provider:
