@@ -9,7 +9,7 @@ export const getAllPosts = async (username) => {
     const { Items, LastEvaluatedKey } = await db.send(
       new ScanCommand({
         TableName: process.env.POSTS_TABLE,
-        ...(lastKey && { ExlusiveStartKey: lastKey }),
+        ...(lastKey && { ExclusiveStartKey: lastKey }),
       }),
     );
 
