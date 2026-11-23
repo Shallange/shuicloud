@@ -1,7 +1,8 @@
 import { getAllPosts } from "../../../services/posts.mjs"
 
 export const handler = async (event) => {
-    const posts = await getAllPosts();
+    const username = event.queryStringParameters?.username;
+    const posts = await getAllPosts(username);
 
     return{
         statusCode: 200,
