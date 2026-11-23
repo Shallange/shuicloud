@@ -1,4 +1,4 @@
-import { ScanCommand } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db.mjs";
 
 export const getAllPosts = async (username) => {
@@ -22,4 +22,16 @@ export const getAllPosts = async (username) => {
     : posts;
 
   return filteredPosts.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+};
+
+export const getPostById = async (postId) => {
+    const { Item } = await db.send(
+        new GetCommand({
+            TableName: process.env.POSTS_TABLE,
+            Key: {
+                id: postId,
+            },
+        }),
+    );
+    return Item;
 };

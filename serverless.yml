@@ -14,6 +14,7 @@ provider:
         - Effect: Allow
           Action:
             - dynamodb:Scan
+            - dynamodb:GetItem
           Resource:
             Fn::GetAtt: [PostsTable, Arn]
   
@@ -26,6 +27,16 @@ functions:
     events:
       - httpApi:
           path: /posts
+          method: get
+  
+  getPost:
+    handler: functions/posts/getPost/index.handler
+    environment:
+      POSTS_TABLE:
+        Ref: PostsTable
+    events:
+      - httpApi:
+          path: /posts/{postId}
           method: get
 
 resources:
