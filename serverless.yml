@@ -17,6 +17,13 @@ provider:
             - dynamodb:GetItem
           Resource:
             Fn::GetAtt: [PostsTable, Arn]
+
+        - Effect: Allow
+          Action:
+            - dynamodb:PutItem
+          Resource:
+            Fn::GetAtt: [UsersTable, Arn]
+
   
 functions:
   getPosts:
@@ -39,6 +46,16 @@ functions:
           path: /posts/{postId}
           method: get
 
+  register:
+    handler: functions/auth/register/index.handler
+    environment:
+      USERS_TABLE:
+        Ref: UsersTable
+    events:
+      - httpApi:
+          path: /auth/register
+          method: post
+
 resources:
   Resources:
     PostsTable:
@@ -51,4 +68,15 @@ resources:
             AttributeType: S
         KeySchema:
           - AttributeName: id
+            KeyType: HASH
+    UsersTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-users
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: username
+            AttributeType: S
+        KeySchema:
+          - AttributeName: username
             KeyType: HASH
