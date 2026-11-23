@@ -2,19 +2,24 @@ import { ScanCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db.mjs";
 
 export const getAllPosts = async (username) => {
-  const { Items } = await db.send(
-    new ScanCommand({
-      TableName: process.env.POSTS_TABLE,
-    })
-  );
+  const posts = [];
+  let lastKey;
 
-  const posts = Items ?? [];
-  
+  do {
+    const { Items, LastEvaluatedKey } = await db.send(
+      new ScanCommand({
+        TableName: process.env.POSTS_TABLE,
+        ...(lastKey && { ExlusiveStartKey: lastKey }),
+      }),
+    );
+
+    posts.push(...(Items ?? []));
+    lastKey = LastEvaluatedKey;
+  } while (lastKey);
+
   const filteredPosts = username
     ? posts.filter((post) => post.username === username)
     : posts;
 
-  return filteredPosts.sort((a, b) =>
-    b.createdAt.localeCompare(a.createdAt)
-    );
+  return filteredPosts.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 };
