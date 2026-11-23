@@ -7,12 +7,37 @@ provider:
   architecture: arm64
   region: eu-north-1
   stage: dev
+
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Scan
+          Resource:
+            Fn::GetAtt: [PostsTable, Arn]
   
 functions:
-
   getPosts:
     handler: functions/posts/getPosts/index.handler
+    environment:
+      POSTS_TABLE:
+        Ref: PostsTable
     events:
       - httpApi:
           path: /posts
           method: get
+
+resources:
+  Resources:
+    PostsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-posts
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: id
+            KeyType: HASH
