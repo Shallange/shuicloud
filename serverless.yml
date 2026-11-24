@@ -21,6 +21,7 @@ provider:
         - Effect: Allow
           Action:
             - dynamodb:PutItem
+            - dynamodb:GetItem
           Resource:
             Fn::GetAtt: [UsersTable, Arn]
 
@@ -56,6 +57,16 @@ functions:
           path: /auth/register
           method: post
 
+  login:
+    handler: functions/auth/login/index.handler
+    environment:
+      USERS_TABLE:
+        Ref: UsersTable
+    events:
+      - httpApi:
+          path: /auth/login
+          method: post
+          
 resources:
   Resources:
     PostsTable:
