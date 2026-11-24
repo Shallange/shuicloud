@@ -8,12 +8,12 @@ export const errorHandler = () => ({
       statusCode = 400;
     }
 
-    if (statusCode === 500) {
+    if (statusCode >= 500) {
       console.error(error);
     }
 
     const message =
-      statusCode === 500 ? "Internal server error" : error.message;
+      statusCode >= 500 ? "Internal server error" : error.message;
 
     request.response = {
       statusCode,
