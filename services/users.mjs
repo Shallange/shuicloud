@@ -1,4 +1,4 @@
-import { PutCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, GetCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db.mjs";
 
 export const createUser = async (username, passwordHash) => {
@@ -13,4 +13,17 @@ export const createUser = async (username, passwordHash) => {
       ConditionExpression: "attribute_not_exists(username)",
     }),
   );
+};
+
+export const getUserByUsername = async (username) => {
+  const { Item } = await db.send(
+    new GetCommand({
+      TableName: process.env.USERS_TABLE,
+      Key: {
+        username,
+      },
+    }),
+  );
+
+  return Item;
 };
