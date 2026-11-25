@@ -1,4 +1,4 @@
-import { ScanCommand, GetCommand, PutCommand } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db.mjs";
 import { randomUUID } from "node:crypto";
 
@@ -55,4 +55,31 @@ export async function createPost(title, text, username) {
   );
 
   return post;
+}
+
+export async function updatePost(postId, title, text, username) {
+  const response = await db.send(
+    new UpdateCommand({
+      TableName: process.env.POSTS_TABLE,
+      Key: {
+        id: postId,
+      },
+      UpdateExpression:
+        "SET title = :title, #text = :text, updatedAt = :updatedAt",
+      ConditionExpression:
+        "attribute_exists(id) AND username = :username",
+      ExpressionAttributeNames: {
+        "#text": "text",
+      },
+      ExpressionAttributeValues: {
+        ":title": title,
+        ":text": text,
+        ":updatedAt": new Date().toISOString(),
+        ":username": username,
+      },
+      ReturnValues: "ALL_NEW",
+    }),
+  );
+
+  return response.Attributes;
 }
