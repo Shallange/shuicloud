@@ -1,10 +1,9 @@
-
 import middy from "@middy/core";
 import httpJsonBodyParser from "@middy/http-json-body-parser";
 import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
-
+import { updatePost } from "../../../services/posts.mjs";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
 const updatePostSchema = z.object({
@@ -70,9 +69,7 @@ export const handler = middy(async (event) => {
 
   const username = decoded.username;
 
-  const postIdResult = postIdSchema.safeParse(
-    event.pathParameters?.postId,
-  );
+  const postIdResult = postIdSchema.safeParse(event.pathParameters?.postId);
 
   if (!postIdResult.success) {
     const error = new Error("Invalid post ID");
@@ -89,6 +86,26 @@ export const handler = middy(async (event) => {
   }
 
   const { title, text } = result.data;
+
+  try {
+    const post = await updatePost(postIdResult.data, title, text, username);
+
+    return {
+      statusCode: 200,
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(post),
+    };
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") {
+      const notFound = new Error("Post not found");
+      notFound.statusCode = 404;
+      throw notFound;
+    }
+
+    throw error;
+  }
 })
   .use(httpJsonBodyParser())
   .use(errorHandler());
