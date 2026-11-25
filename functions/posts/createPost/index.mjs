@@ -1,9 +1,9 @@
-
 import middy from "@middy/core";
 import httpJsonBodyParser from "@middy/http-json-body-parser";
 import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
+import { createPost } from "../../../services/posts.mjs";
 
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
@@ -15,7 +15,6 @@ const createPostSchema = z.object({
 const ssm = new SSMClient({ region: "eu-north-1" });
 
 export const handler = middy(async (event) => {
-
   const authorization = event.headers?.authorization;
 
   if (!authorization?.startsWith("Bearer ")) {
@@ -31,7 +30,6 @@ export const handler = middy(async (event) => {
     error.statusCode = 401;
     throw error;
   }
-
 
   const response = await ssm.send(
     new GetParameterCommand({
@@ -83,6 +81,16 @@ export const handler = middy(async (event) => {
   }
 
   const { title, text } = result.data;
+
+  const post = await createPost(title, text, username);
+
+  return {
+    statusCode: 201,
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(post),
+  };
 })
   .use(httpJsonBodyParser())
   .use(errorHandler());
