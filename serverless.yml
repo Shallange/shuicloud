@@ -16,6 +16,7 @@ provider:
             - dynamodb:Scan
             - dynamodb:GetItem
             - dynamodb:PutItem
+            - dynamodb:UpdateItem
           Resource:
             Fn::GetAtt: [PostsTable, Arn]
 
@@ -63,6 +64,17 @@ functions:
       - httpApi:
           path: /posts
           method: post
+          
+  updatePost:
+    handler: functions/posts/updatePost/index.handler
+    environment:
+      POSTS_TABLE:
+        Ref: PostsTable
+      JWT_SECRET_PARAMETER: /shuicloud/${sls:stage}/jwt-secret
+    events:
+      - httpApi:
+          path: /posts/{postId}
+          method: put
 
   register:
     handler: functions/auth/register/index.handler
