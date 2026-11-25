@@ -24,6 +24,11 @@ provider:
             - dynamodb:GetItem
           Resource:
             Fn::GetAtt: [UsersTable, Arn]
+        
+        - Effect: Allow
+          Action:
+            - ssm:GetParameter
+          Resource: arn:aws:ssm:${aws:region}:${aws:accountId}:parameter/shuicloud/${sls:stage}/jwt-secret
 
   
 functions:
@@ -62,6 +67,7 @@ functions:
     environment:
       USERS_TABLE:
         Ref: UsersTable
+      JWT_SECRET_PARAMETER: /shuicloud/${sls:stage}/jwt-secret
     events:
       - httpApi:
           path: /auth/login
