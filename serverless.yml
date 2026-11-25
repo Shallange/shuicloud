@@ -17,6 +17,7 @@ provider:
             - dynamodb:GetItem
             - dynamodb:PutItem
             - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
           Resource:
             Fn::GetAtt: [PostsTable, Arn]
 
@@ -75,6 +76,17 @@ functions:
       - httpApi:
           path: /posts/{postId}
           method: put
+    
+  deletePost:
+    handler: functions/posts/deletePost/index.handler
+    environment:
+      POSTS_TABLE:
+        Ref: PostsTable
+      JWT_SECRET_PARAMETER: /shuicloud/${sls:stage}/jwt-secret
+    events:
+      - httpApi:
+          path: /posts/{postId}
+          method: delete
 
   register:
     handler: functions/auth/register/index.handler
