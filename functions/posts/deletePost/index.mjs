@@ -1,8 +1,8 @@
-
 import middy from "@middy/core";
 import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
+import { deletePost } from "../../../services/posts.mjs";
 
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
@@ -64,14 +64,27 @@ export const handler = middy(async (event) => {
 
   const username = decoded.username;
 
-  const postIdResult = postIdSchema.safeParse(
-    event.pathParameters?.postId,
-  );
+  const postIdResult = postIdSchema.safeParse(event.pathParameters?.postId);
 
   if (!postIdResult.success) {
     const error = new Error("Invalid post ID");
     error.statusCode = 400;
     throw error;
   }
-})
-  .use(errorHandler());
+
+  try {
+    await deletePost(postIdResult.data, username);
+
+    return {
+      statusCode: 204,
+    };
+  } catch (error) {
+    if (error.name === "ConditionalCheckFailedException") {
+      const notFound = new Error("Post not found");
+      notFound.statusCode = 404;
+      throw notFound;
+    }
+
+    throw error;
+  }
+}).use(errorHandler());

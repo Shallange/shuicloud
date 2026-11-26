@@ -1,4 +1,4 @@
-import { ScanCommand, GetCommand, PutCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { ScanCommand, GetCommand, PutCommand, UpdateCommand, DeleteCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db.mjs";
 import { randomUUID } from "node:crypto";
 
@@ -82,4 +82,20 @@ export async function updatePost(postId, title, text, username) {
   );
 
   return response.Attributes;
+}
+
+export async function deletePost(postId, username) {
+  await db.send(
+    new DeleteCommand({
+      TableName: process.env.POSTS_TABLE,
+      Key: {
+        id: postId,
+      },
+      ConditionExpression:
+        "attribute_exists(id) AND username = :username",
+      ExpressionAttributeValues: {
+        ":username": username,
+      },
+    }),
+  );
 }
