@@ -3,7 +3,7 @@ import httpJsonBodyParser from "@middy/http-json-body-parser";
 import { z } from "zod";
 import { createPost } from "../../../services/posts.mjs";
 import { optionalAuth } from "../../../middlewares/auth.mjs";
-
+import { validateBody } from "../../../middlewares/validate.mjs";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
 const createPostSchema = z.object({
@@ -13,19 +13,8 @@ const createPostSchema = z.object({
 
 export const handler = middy(async (event) => {
   const username = event.user?.username ?? null;
-  const result = createPostSchema.safeParse(event.body);
 
-  if (!result.success) {
-    return {
-      statusCode: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ error: "Invalid post data" }),
-    };
-  }
-
-  const { title, content } = result.data;
+  const { title, content } = event.body;
 
   const post = await createPost(title, content, username);
 
@@ -40,6 +29,7 @@ export const handler = middy(async (event) => {
     }),
   };
 })
-  .use(httpJsonBodyParser())
   .use(optionalAuth())
+  .use(httpJsonBodyParser())
+  .use(validateBody(createPostSchema))
   .use(errorHandler());
