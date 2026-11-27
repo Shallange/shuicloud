@@ -39,12 +39,18 @@ export const getPostById = async (postId) => {
 
 export async function createPost(title, content, username) {
   const now = new Date().toISOString();
+  const isGuest = username === null;
+
+  if (isGuest) {
+    username = `guest-${randomUUID().slice(0, 8)}`;
+  }
 
   const post = {
     id: randomUUID(),
     title,
     content,
     username,
+    isGuest,
     createdAt: now,
     updatedAt: now,
   };
@@ -70,13 +76,14 @@ export async function updatePost(postId, title, content, username) {
       UpdateExpression:
         "SET title = :title, #content = :content, updatedAt = :updatedAt",
       ConditionExpression:
-        "attribute_exists(id) AND username = :username",
+        "attribute_exists(id) AND username = :username AND isGuest = :isGuest",
       ExpressionAttributeNames: {
         "#content": "content",
       },
       ExpressionAttributeValues: {
         ":title": title,
         ":content": content,
+        ":isGuest": false,
         ":updatedAt": new Date().toISOString(),
         ":username": username,
       },
@@ -95,9 +102,10 @@ export async function deletePost(postId, username) {
         id: postId,
       },
       ConditionExpression:
-        "attribute_exists(id) AND username = :username",
+        "attribute_exists(id) AND username = :username AND isGuest = :isGuest",
       ExpressionAttributeValues: {
         ":username": username,
+        ":isGuest": false,
       },
     }),
   );
