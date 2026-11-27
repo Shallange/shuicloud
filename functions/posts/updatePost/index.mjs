@@ -3,6 +3,7 @@ import httpJsonBodyParser from "@middy/http-json-body-parser";
 import { z } from "zod";
 import { updatePost } from "../../../services/posts.mjs";
 import { requireAuth } from "../../../middlewares/auth.mjs";
+import { authorizePostOwner } from "../../../middlewares/authorizePostOwner.mjs";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
 const updatePostSchema = z.object({
@@ -58,4 +59,5 @@ export const handler = middy(async (event) => {
 })
   .use(httpJsonBodyParser())
   .use(requireAuth())
+  .use(authorizePostOwner())
   .use(errorHandler());
