@@ -1,79 +1,16 @@
 import middy from "@middy/core";
-import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
-import { z } from "zod";
-import jwt from "jsonwebtoken";
 import { deletePost } from "../../../services/posts.mjs";
-
+import { requireAuth } from "../../../middlewares/auth.mjs";
+import { authorizePostOwner } from "../../../middlewares/authorizePostOwner.mjs";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
-
-const postIdSchema = z.string().uuid();
-
-const ssm = new SSMClient({ region: "eu-north-1" });
+import { validatePathId } from "../../../middlewares/validate.mjs";
 
 export const handler = middy(async (event) => {
-  const authorization = event.headers?.authorization;
-
-  if (!authorization?.startsWith("Bearer ")) {
-    const error = new Error("Unauthorized");
-    error.statusCode = 401;
-    throw error;
-  }
-
-  const token = authorization.slice(7);
-
-  if (!token || token.includes(" ")) {
-    const error = new Error("Unauthorized");
-    error.statusCode = 401;
-    throw error;
-  }
-
-  const response = await ssm.send(
-    new GetParameterCommand({
-      Name: process.env.JWT_SECRET_PARAMETER,
-      WithDecryption: true,
-    }),
-  );
-
-  const secret = response.Parameter?.Value;
-
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
-
-  let decoded;
+  const username = event.user.username;
+  const postId = event.pathParameters.postId;
 
   try {
-    decoded = jwt.verify(token, secret, {
-      algorithms: ["HS256"],
-    });
-  } catch {
-    const error = new Error("Unauthorized");
-    error.statusCode = 401;
-    throw error;
-  }
-
-  if (
-    typeof decoded !== "object" ||
-    typeof decoded.username !== "string" ||
-    !decoded.username
-  ) {
-    const error = new Error("Unauthorized");
-    error.statusCode = 401;
-    throw error;
-  }
-
-  const username = decoded.username;
-
-  const postIdResult = postIdSchema.safeParse(event.pathParameters?.postId);
-
-  if (!postIdResult.success) {
-    const error = new Error("Invalid post ID");
-    error.statusCode = 400;
-    throw error;
-  }
-
-  try {
-    await deletePost(postIdResult.data, username);
+    await deletePost(postId, username);
 
     return {
       statusCode: 204,
@@ -87,4 +24,8 @@ export const handler = middy(async (event) => {
 
     throw error;
   }
-}).use(errorHandler());
+})
+  .use(requireAuth())
+  .use(validatePathId())
+  .use(authorizePostOwner())
+  .use(errorHandler());
