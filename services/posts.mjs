@@ -38,12 +38,15 @@ export const getPostById = async (postId) => {
 };
 
 export async function createPost(title, content, username) {
+  const now = new Date().toISOString();
+
   const post = {
     id: randomUUID(),
     title,
     content,
     username,
-    createdAt: new Date().toISOString(),
+    createdAt: now,
+    updatedAt: now,
   };
 
   await db.send(
