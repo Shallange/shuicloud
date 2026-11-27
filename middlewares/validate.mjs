@@ -8,7 +8,7 @@ export function validateBody(schema) {
       const result = schema.safeParse(request.event.body);
 
       if (!result.success) {
-        const error = new Error("Invalid post data");
+        const error = new Error("Invalid request body");
         error.statusCode = 400;
         throw error;
       }
