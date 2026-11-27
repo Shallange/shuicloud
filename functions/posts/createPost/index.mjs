@@ -9,7 +9,7 @@ import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
 const createPostSchema = z.object({
   title: z.string().trim().min(1).max(100),
-  text: z.string().trim().min(1).max(5000),
+  content: z.string().trim().min(1).max(5000),
 });
 
 const ssm = new SSMClient({ region: "eu-north-1" });
@@ -82,9 +82,9 @@ export const handler = middy(async (event) => {
     };
   }
 
-  const { title, text } = result.data;
+  const { title, content } = result.data;
 
-  const post = await createPost(title, text, username);
+  const post = await createPost(title, content, username);
 
   return {
     statusCode: 201,
