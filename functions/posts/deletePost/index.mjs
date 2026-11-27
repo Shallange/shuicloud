@@ -1,9 +1,7 @@
 import middy from "@middy/core";
-import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
 import { z } from "zod";
-import jwt from "jsonwebtoken";
 import { deletePost } from "../../../services/posts.mjs";
-
+import { requireAuth } from "../../../middlewares/auth.mjs";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
 const postIdSchema = z.string().uuid();
