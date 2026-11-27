@@ -67,7 +67,11 @@ export const handler = middy(async (event) => {
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ token }),
+    body: JSON.stringify({
+      message: "Login succesful",
+      token,
+      username: user.username,
+     }),
   };
 })
   .use(httpJsonBodyParser())
