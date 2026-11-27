@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { PutCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { db } from "./db.mjs";
 
 export async function createComment(postId, username, content) {
@@ -19,4 +19,20 @@ export async function createComment(postId, username, content) {
   );
 
   return comment;
+}
+
+export async function getCommentsByPostId(postId) {
+  const result = await db.send(
+    new QueryCommand({
+      TableName: process.env.COMMENTS_TABLE,
+      KeyConditionExpression: "postId = :postId",
+      ExpressionAttributeValues: {
+        ":postId": postId,
+      },
+    }),
+  );
+
+  return (result.Items ?? []).sort(
+    (a, b) => a.createdAt.localeCompare(b.createdAt),
+  );
 }
