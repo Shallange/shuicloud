@@ -8,7 +8,7 @@ import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 
 const updatePostSchema = z.object({
   title: z.string().trim().min(1).max(100),
-  text: z.string().trim().min(1).max(5000),
+  content: z.string().trim().min(1).max(5000),
 });
 
 const postIdSchema = z.string().uuid();
@@ -85,17 +85,20 @@ export const handler = middy(async (event) => {
     throw error;
   }
 
-  const { title, text } = result.data;
+  const { title, content } = result.data;
 
   try {
-    const post = await updatePost(postIdResult.data, title, text, username);
+    const post = await updatePost(postIdResult.data, title, content, username);
 
     return {
       statusCode: 200,
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(post),
+      body: JSON.stringify({
+        message: "Post updated successfully",
+        post,
+      }),
     };
   } catch (error) {
     if (error.name === "ConditionalCheckFailedException") {
