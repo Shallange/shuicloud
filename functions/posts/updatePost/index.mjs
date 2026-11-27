@@ -95,7 +95,10 @@ export const handler = middy(async (event) => {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify(post),
+      body: JSON.stringify({
+        message: "Post updated successfully",
+        post,
+      }),
     };
   } catch (error) {
     if (error.name === "ConditionalCheckFailedException") {
