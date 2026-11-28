@@ -2,7 +2,11 @@
 
 ShuiCloud is a serverless REST API for a digital message board.
 
-### Features
+## Architecture
+
+![ShuiCloud AWS Architecture](docs/architecture.png)
+
+## Features
 
 Registered users can:
 
