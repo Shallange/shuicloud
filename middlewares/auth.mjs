@@ -1,7 +1,5 @@
-import { SSMClient, GetParameterCommand } from "@aws-sdk/client-ssm";
 import jwt from "jsonwebtoken";
-
-const ssm = new SSMClient({ region: "eu-north-1" });
+import { getJwtSecret } from "../services/jwtSecret.mjs";
 
 function unauthorized() {
   const error = new Error("Unauthorized");
@@ -31,18 +29,7 @@ async function verifyAuth(event, required) {
     throw unauthorized();
   }
 
-  const response = await ssm.send(
-    new GetParameterCommand({
-      Name: process.env.JWT_SECRET_PARAMETER,
-      WithDecryption: true,
-    }),
-  );
-
-  const secret = response.Parameter?.Value;
-
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured");
-  }
+  const secret = await getJwtSecret();
 
   let decoded;
 

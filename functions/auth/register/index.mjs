@@ -1,9 +1,9 @@
-import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { createUser } from "../../../services/users.mjs";
+import { registerUser } from "../../../services/auth.mjs";
 import middy from "@middy/core";
 import httpJsonBodyParser from "@middy/http-json-body-parser";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
+import { validateBody } from "../../../middlewares/validate.mjs";
 
 const registerSchema = z.object({
   username: z.string().trim().min(3).max(30),
@@ -11,32 +11,9 @@ const registerSchema = z.object({
 });
 
 export const handler = middy(async (event) => {
-  const body = event.body;
-  const result = registerSchema.safeParse(body);
+  const { username, password } = event.body;
 
-  if (!result.success) {
-    return {
-      statusCode: 400,
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ error: "Invalid username or password" }),
-    };
-  }
-  const { username, password } = result.data;
-  const passwordHash = await bcrypt.hash(password, 12);
-
-  try {
-    await createUser(username, passwordHash);
-  } catch (error) {
-    if (error.name === "ConditionalCheckFailedException") {
-      const conflict = new Error("Username already exists");
-      conflict.statusCode = 409;
-      throw conflict;
-    }
-
-    throw error;
-  }
+  await registerUser(username, password);
 
   return {
     statusCode: 201,
@@ -50,4 +27,5 @@ export const handler = middy(async (event) => {
   };
 })
   .use(httpJsonBodyParser())
+  .use(validateBody(registerSchema))
   .use(errorHandler());
