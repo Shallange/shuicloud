@@ -33,3 +33,21 @@ export function validatePathId() {
     },
   };
 }
+
+export function validateQuery(schema) {
+  return {
+    before: async (request) => {
+      const result = schema.safeParse(
+        request.event.queryStringParameters ?? {},
+      );
+
+      if (!result.success) {
+        const error = new Error("Invalid query parameters");
+        error.statusCode = 400;
+        throw error;
+      }
+
+      request.event.queryStringParameters = result.data;
+    },
+  };
+}
