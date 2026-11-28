@@ -1,67 +1,118 @@
-<!--
-title: 'AWS Simple HTTP Endpoint example in NodeJS'
-description: 'This template demonstrates how to make a simple HTTP API with Node.js running on AWS Lambda and API Gateway using the Serverless Framework.'
-layout: Doc
-framework: v4
-platform: AWS
-language: nodeJS
-authorLink: 'https://github.com/serverless'
-authorName: 'Serverless, Inc.'
-authorAvatar: 'https://avatars1.githubusercontent.com/u/13742415?s=200&v=4'
--->
+# ShuiCloud
 
-# Serverless Framework Node HTTP API on AWS
+ShuiCloud is a serverless REST API for a digital message board.
 
-This template demonstrates how to make a simple HTTP API with Node.js running on AWS Lambda and API Gateway using the Serverless Framework.
+### Features
 
-This template does not include any kind of persistence (database). For more advanced examples, check out the [serverless/examples repository](https://github.com/serverless/examples/) which includes Typescript, Mongo, DynamoDB and other examples.
+Registered users can:
 
-## Usage
+- Create an account and log in
+- Create, update and delete their own posts
+- Comment on posts
+
+Guests can:
+
+- Create posts without an account
+
+All users can:
+
+- View posts and comments
+- Filter posts by username
+
+## Live API
+
+Base URL: https://mwoxr52lf5.execute-api.eu-north-1.amazonaws.com
+
+Try the API: https://mwoxr52lf5.execute-api.eu-north-1.amazonaws.com/posts
+
+## Tech Stack
+
+- Node.js (JavaScript ES Modules)
+- AWS Lambda & API Gateway
+- Amazon DynamoDB
+- AWS Systems Manager Parameter Store
+- Serverless Framework
+- Middy
+- Zod
+- bcryptjs & JWT
+
+## API Endpoints
+
+| Method | Endpoint                   | Access                 |
+| ------ | -------------------------- | ---------------------- |
+| POST   | `/auth/register`           | Public                 |
+| POST   | `/auth/login`              | Public                 |
+| GET    | `/posts`                   | Public                 |
+| GET    | `/posts/{postId}`          | Public                 |
+| POST   | `/posts`                   | Public / Authenticated |
+| PUT    | `/posts/{postId}`          | Post owner             |
+| DELETE | `/posts/{postId}`          | Post owner             |
+| GET    | `/posts/{postId}/comments` | Public                 |
+| POST   | `/posts/{postId}/comments` | Authenticated          |
+
+Posts can also be filtered using `GET /posts?username=...`.
+
+Protected endpoints require an `Authorization: Bearer <token>` header.
+
+## Setup & Deployment
+
+### Prerequisites
+
+- Node.js 24
+- AWS CLI with configured credentials
+- Serverless Framework v4 (account required)
+- OpenSSL
+
+### Installation
+
+Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/Shallange/shuicloud.git
+cd shuicloud
+npm install
+```
+
+### Configuration
+
+Create a `local.yml` file in the project root:
+
+```yaml
+org: your-serverless-org
+```
+
+Log in to Serverless Framework before deploying:
+
+```bash
+serverless login
+```
+
+### JWT Secret
+
+Generate a JWT secret and store it in AWS Systems Manager Parameter Store:
+
+```bash
+aws ssm put-parameter \
+  --name "/shuicloud/dev/jwt-secret" \
+  --type "SecureString" \
+  --value "$(openssl rand -hex 32)" \
+  --region eu-north-1
+```
 
 ### Deployment
 
-In order to deploy the example, you need to run the following command:
+Deploy the API using Serverless Framework:
 
-```
+```bash
 serverless deploy
 ```
 
-After running deploy, you should see output similar to:
+The API is deployed to AWS in the `eu-north-1` region using the `dev` stage.
 
-```
-Deploying "serverless-http-api" to stage "dev" (us-east-1)
+## Testing
 
-✔ Service deployed to stack serverless-http-api-dev (91s)
+The API has been tested using Insomnia against the deployed AWS endpoints.
 
-endpoint: GET - https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/
-functions:
-  hello: serverless-http-api-dev-hello (1.6 kB)
-```
+Tests cover authentication, post management, guest posts, comments, input validation and authorization.
 
-_Note_: In current form, after deployment, your API is public and can be invoked by anyone. For production deployments, you might want to configure an authorizer. For details on how to do that, refer to [HTTP API (API Gateway V2) event docs](https://www.serverless.com/framework/docs/providers/aws/events/http-api).
-
-### Invocation
-
-After successful deployment, you can call the created application via HTTP:
-
-```
-curl https://xxxxxxx.execute-api.us-east-1.amazonaws.com/
-```
-
-Which should result in response similar to:
-
-```json
-{ "message": "Go Serverless v4! Your function executed successfully!" }
-```
-
-### Local development
-
-The easiest way to develop and test your function is to use the `dev` command:
-
-```bash
-serverless dev
-```
-
-Dev Mode attaches your deployed function to your machine: call its endpoint as before, and your local code runs, with your function's deployed configuration and permissions. Edit the code and the next request runs the new version, with nothing to redeploy.
-
-Press Ctrl+C to end the session; your function runs the deployed code again. Deploy with `serverless deploy` when you want your changes to stay. Learn more in the [Dev Mode guide](https://www.serverless.com/framework/docs/providers/aws/guide/dev-mode).
+The API specification and expected responses are available in the [examination repository](https://github.com/fu-cloud-ma25/exam-individuell/blob/main/api-spec.md).
