@@ -4,6 +4,7 @@ import { requireAuth } from "../../../middlewares/auth.mjs";
 import { authorizePostOwner } from "../../../middlewares/authorizePostOwner.mjs";
 import { errorHandler } from "../../../middlewares/errorHandler.mjs";
 import { validatePathId } from "../../../middlewares/validate.mjs";
+import { deleteCommentsByPostId } from "../../../services/comments.mjs";
 
 export const handler = middy(async (event) => {
   const username = event.user.username;
@@ -11,6 +12,7 @@ export const handler = middy(async (event) => {
 
   try {
     await deletePost(postId, username);
+    await deleteCommentsByPostId(postId);
 
     return {
       statusCode: 204,

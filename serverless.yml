@@ -27,6 +27,14 @@ provider:
             - dynamodb:GetItem
           Resource:
             Fn::GetAtt: [UsersTable, Arn]
+
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:PutItem
+            - dynamodb:BatchWriteItem
+          Resource:
+            Fn::GetAtt: [CommentsTable, Arn]
         
         - Effect: Allow
           Action:
@@ -54,6 +62,31 @@ functions:
       - httpApi:
           path: /posts/{postId}
           method: get
+
+  getComments:
+    handler: functions/comments/getComments/index.handler
+    environment:
+      POSTS_TABLE:
+        Ref: PostsTable
+      COMMENTS_TABLE:
+        Ref: CommentsTable
+    events:
+      - httpApi:
+          path: /posts/{postId}/comments
+          method: get
+
+  createComment:
+    handler: functions/comments/createComment/index.handler
+    environment:
+      POSTS_TABLE:
+        Ref: PostsTable
+      COMMENTS_TABLE:
+        Ref: CommentsTable
+      JWT_SECRET_PARAMETER: /shuicloud/${sls:stage}/jwt-secret
+    events:
+      - httpApi:
+          path: /posts/{postId}/comments
+          method: post
           
   createPost:
     handler: functions/posts/createPost/index.handler
@@ -82,6 +115,8 @@ functions:
     environment:
       POSTS_TABLE:
         Ref: PostsTable
+      COMMENTS_TABLE:
+        Ref: CommentsTable
       JWT_SECRET_PARAMETER: /shuicloud/${sls:stage}/jwt-secret
     events:
       - httpApi:
@@ -133,3 +168,18 @@ resources:
         KeySchema:
           - AttributeName: username
             KeyType: HASH
+    CommentsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:service}-${sls:stage}-comments
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: postId
+            AttributeType: S
+          - AttributeName: id
+            AttributeType: S
+        KeySchema:
+          - AttributeName: postId
+            KeyType: HASH
+          - AttributeName: id
+            KeyType: RANGE
